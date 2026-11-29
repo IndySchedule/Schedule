@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "kind": "ihs-calendar-events",
   "ready": true,
-  "generatedAt": "2026-11-28T07:52:53.226Z",
-  "lastCheckedAt": "2026-11-28T07:52:53.226Z",
-  "contentUpdatedAt": "2026-11-28T07:52:53.226Z",
+  "generatedAt": "2026-11-29T07:31:35.836Z",
+  "lastCheckedAt": "2026-11-29T07:31:35.836Z",
+  "contentUpdatedAt": "2026-11-29T07:31:35.836Z",
   "refreshIntervalHours": 3,
   "staleAfterHours": 8,
   "source": "https://ihs.wcs.edu/calendar",
   "timeZone": "America/Chicago",
-  "rangeStart": "2026-11-26",
-  "rangeEnd": "2027-03-28",
+  "rangeStart": "2026-11-27",
+  "rangeEnd": "2027-03-29",
   "events": [
     {
       "id": "2socsb8qp1qmdmm2l4sk1d1iij@google.com-2026-11-23T00:00:00.000Z",
@@ -1620,6 +1620,17 @@
         "2027-03-26"
       ],
       "location": "Independence High School, 1776 Declaration Way, Thompson's Station, TN 37179, USA"
+    },
+    {
+      "id": "IHS Late Start-2027-03-29T00:00:00.000Z",
+      "title": "IHS Late Start",
+      "start": "2027-03-29T00:00:00.000Z",
+      "end": "2027-03-30T00:00:00.000Z",
+      "allDay": true,
+      "days": [
+        "2027-03-29"
+      ],
+      "location": ""
     }
   ]
 }
