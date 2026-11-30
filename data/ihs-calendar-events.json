@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "kind": "ihs-calendar-events",
   "ready": true,
-  "generatedAt": "2026-11-29T07:31:35.836Z",
-  "lastCheckedAt": "2026-11-29T07:31:35.836Z",
-  "contentUpdatedAt": "2026-11-29T07:31:35.836Z",
+  "generatedAt": "2026-11-30T00:20:15.134Z",
+  "lastCheckedAt": "2026-11-30T00:20:15.134Z",
+  "contentUpdatedAt": "2026-11-30T00:20:15.134Z",
   "refreshIntervalHours": 3,
   "staleAfterHours": 8,
   "source": "https://ihs.wcs.edu/calendar",
@@ -12,21 +12,6 @@
   "rangeStart": "2026-11-27",
   "rangeEnd": "2027-03-29",
   "events": [
-    {
-      "id": "2socsb8qp1qmdmm2l4sk1d1iij@google.com-2026-11-23T00:00:00.000Z",
-      "title": "IHS Thanksgiving Holiday - System Closed",
-      "start": "2026-11-23T00:00:00.000Z",
-      "end": "2026-11-28T00:00:00.000Z",
-      "allDay": true,
-      "days": [
-        "2026-11-23",
-        "2026-11-24",
-        "2026-11-25",
-        "2026-11-26",
-        "2026-11-27"
-      ],
-      "location": "Independence High School, 1776 Declaration Way, Thompson's Station, TN 37179, USA"
-    },
     {
       "id": "0vvkcsh1c18lq51384q9r2eudt@google.com-2026-11-27T00:00:00.000Z",
       "title": "IHS Girls Basketball @ Ezell-Harding",
