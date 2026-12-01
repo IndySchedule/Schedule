@@ -2,50 +2,16 @@
   "schemaVersion": 1,
   "kind": "ihs-calendar-events",
   "ready": true,
-  "generatedAt": "2026-11-30T13:45:43.396Z",
-  "lastCheckedAt": "2026-11-30T13:45:43.396Z",
-  "contentUpdatedAt": "2026-11-30T13:45:43.396Z",
+  "generatedAt": "2026-12-01T05:48:50.746Z",
+  "lastCheckedAt": "2026-12-01T05:48:50.746Z",
+  "contentUpdatedAt": "2026-12-01T05:48:50.746Z",
   "refreshIntervalHours": 3,
   "staleAfterHours": 8,
   "source": "https://ihs.wcs.edu/calendar",
   "timeZone": "America/Chicago",
   "rangeStart": "2026-11-28",
-  "rangeEnd": "2027-03-30",
+  "rangeEnd": "2027-03-31",
   "events": [
-    {
-      "id": "0vvkcsh1c18lq51384q9r2eudt@google.com-2026-11-27T00:00:00.000Z",
-      "title": "IHS Girls Basketball @ Ezell-Harding",
-      "start": "2026-11-27T00:00:00.000Z",
-      "end": "2026-11-29T00:00:00.000Z",
-      "allDay": true,
-      "days": [
-        "2026-11-27",
-        "2026-11-28"
-      ],
-      "location": "Ezell-Harding Christian School, 574 Bell Rd, Antioch, TN 37013, USA"
-    },
-    {
-      "id": "5v30p5bqmj3idk70eff0muj53f@google.com-2026-11-28T00:00:00.000Z",
-      "title": "IHS JV/G Wrestling @ Kirkwood HS",
-      "start": "2026-11-28T00:00:00.000Z",
-      "end": "2026-11-29T00:00:00.000Z",
-      "allDay": true,
-      "days": [
-        "2026-11-28"
-      ],
-      "location": "Kirkwood High School, 2702 Rossview Rd, Clarksville, TN 37043, USA"
-    },
-    {
-      "id": "1a7k1fjqglpl5bc26gog9et89n@google.com-2026-11-28T15:00:00.000Z",
-      "title": "IHS Holiday Market",
-      "start": "2026-11-28T15:00:00.000Z",
-      "end": "2026-11-28T19:00:00.000Z",
-      "allDay": false,
-      "days": [
-        "2026-11-28"
-      ],
-      "location": "Independence High School, 1776 Declaration Way, Thompson's Station, TN 37179, USA"
-    },
     {
       "id": "IHS Late Start-2026-11-30T00:00:00.000Z",
       "title": "IHS Late Start",
