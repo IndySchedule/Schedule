@@ -72,7 +72,7 @@ Monthly cafeteria items are generated in `lunch-menu.js` from the High School Lu
 3. Run `npm run validate-live-data`.
 4. Check several dates in Today at Indy.
 
-The scheduled workflow performs this automatically every three hours. WCS often posts the next menu before the current month ends, so the generator keeps both the posted month and its immediately preceding month; Today at Indy continues using the correct date until the calendar actually rolls over. Older months are removed when the following menu arrives. If WCS removes the link or changes the PDF structure, the updater fails safely and does not replace the last validated menu.
+The scheduled workflow checks every three hours. If the WCS menu page is unavailable, the updater checks for the monthly PDF on the official WCS document host. WCS often posts the next menu early, so the generator keeps both the posted month and its immediately preceding month. If WCS provides no usable PDF, the workflow logs a warning, keeps the saved menu, and continues with calendar validation and deployment. A manual `npm run update-lunch` reports the refresh failure directly.
 
 The validator rejects malformed dates, empty meals, dates outside the declared month, and lunches assigned to non-instructional days. If a date has no uploaded menu, Today at Indy displays the source and directs visitors to the [official WCS Menus & Nutrition page](https://www.wcs.edu/about-us/menus-nutrition).
 

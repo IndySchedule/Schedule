@@ -39,10 +39,22 @@ function columnForX(x) {
 }
 
 function parseMenuItems(items) {
-    const dates = items.map((item) => ({ ...item, date: dateKey(item.text) })).filter((item) => item.date);
+    // Some PDFs split dates into separate text runs, such as "12", "/0", and "4/2026".
+    const dateRows = new Map();
+    for (const item of items) {
+        if (!/^[\d/]+$/.test(item.text)) continue;
+        const key = `${columnForX(item.x)}:${Math.round(item.y)}`;
+        if (!dateRows.has(key)) dateRows.set(key, []);
+        dateRows.get(key).push(item);
+    }
+    const dates = [...dateRows.values()].map((row) => {
+        row.sort((a, b) => a.x - b.x);
+        return { ...row[0], date: dateKey(row.map(({ text }) => text).join('')) };
+    }).filter(({ date }) => date);
     if (!dates.length) throw new Error('No dated menu cells were found in the WCS PDF.');
     const rowYValues = [...new Set(dates.map((item) => item.y))].sort((a, b) => b - a);
     const menus = {};
+    let managersChoiceDays = 0;
 
     for (const date of dates) {
         const rowIndex = rowYValues.indexOf(date.y);
@@ -75,12 +87,14 @@ function parseMenuItems(items) {
             }
         }
         if (meals.length) menus[date.date] = meals;
+        else if (/^manager['’]?s\s+choice$/i.test(cell.map(({ text }) => text.trim()).filter(Boolean).join(' '))) managersChoiceDays += 1;
     }
 
     const allDates = dates.map((item) => item.date).sort();
     const months = new Set(allDates.map((key) => key.slice(0, 7)));
     if (months.size !== 1) throw new Error('The WCS PDF contains more than one menu month.');
-    if (Object.keys(menus).length < 10) throw new Error(`Only ${Object.keys(menus).length} lunch days were parsed.`);
+    const menuDays = Object.keys(menus).length;
+    if (menuDays === 0 || menuDays + managersChoiceDays < 10) throw new Error(`Only ${menuDays} lunch days were parsed.`);
     return { month: allDates[0].slice(0, 7), coverageStart: allDates[0], coverageEnd: allDates.at(-1), menus };
 }
 
@@ -107,44 +121,118 @@ function generateSource({ sourceUrl, sourceHash, updatedAt, month, coverageStart
 }
 
 const headers = { 'user-agent': 'IndyScheduleMenuUpdater/1.0' };
-const pageResponse = await fetch(MENU_PAGE_URL, { headers });
-if (!pageResponse.ok) throw new Error(`WCS menu page returned ${pageResponse.status}.`);
-const sourceUrl = findHighSchoolLunchUrl(await pageResponse.text());
-const pdfResponse = await fetch(sourceUrl, { headers });
-if (!pdfResponse.ok) throw new Error(`WCS lunch PDF returned ${pdfResponse.status}.`);
-const pdfBytes = new Uint8Array(await pdfResponse.arrayBuffer());
-if (pdfBytes.length < 1000 || pdfBytes.length > MAX_PDF_BYTES || new TextDecoder().decode(pdfBytes.slice(0, 4)) !== '%PDF') {
-    throw new Error('WCS lunch document is not a supported PDF.');
+const request = (url) => fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+
+function directMenuSource(year, month) {
+    const date = new Date(Date.UTC(year, month - 1, 1));
+    const monthName = date.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+    return {
+        url: `https://docs.wcs.edu/pdf/food/${monthName}-${date.getUTCFullYear()}-High-School-Lunch-Menu.pdf`,
+        expectedMonth: date.toISOString().slice(0, 7)
+    };
 }
 
-const sourceHash = createHash('sha256').update(pdfBytes).digest('hex');
-const previous = await readFile(OUTPUT_PATH, 'utf8').catch(() => '');
-const previousHash = /const SOURCE_HASH = ['"]([a-f0-9]{64})['"]/.exec(previous)?.[1];
-const previousUpdatedAt = /const UPDATED_AT = ['"]([^'"]+)['"]/.exec(previous)?.[1];
-const lastModified = pdfResponse.headers.get('last-modified');
-const updatedAt = sourceHash === previousHash && previousUpdatedAt
-    ? previousUpdatedAt
-    : (lastModified && !Number.isNaN(Date.parse(lastModified)) ? new Date(lastModified).toISOString() : new Date().toISOString());
-
-const standardFontDataUrl = `${fileURLToPath(new URL('../node_modules/pdfjs-dist/standard_fonts/', import.meta.url))}/`;
-const pdf = await getDocument({ data: pdfBytes, standardFontDataUrl, verbosity: VerbosityLevel.ERRORS }).promise;
-const textItems = [];
-for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
-    const page = await pdf.getPage(pageNumber);
-    const content = await page.getTextContent();
-    content.items.forEach((item) => textItems.push({ text: item.str, x: Number(item.transform?.[4] || 0), y: Number(item.transform?.[5] || 0) }));
+function directMenuSources(now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(now);
+    const { year, month, day } = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+    // Check next month during the last week, when WCS commonly posts it early.
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const months = daysInMonth - day < 7 ? [month + 1, month] : [month];
+    return months.map((value) => directMenuSource(year, value));
 }
-const parsed = parseMenuItems(textItems);
-const previousData = readPreviousData(previous);
-const retainedMonths = new Set([previousMonth(parsed.month), parsed.month]);
-const retainedMenus = Object.entries(previousData?.MENUS || {}).reduce((result, [date, items]) => {
-    if (retainedMonths.has(date.slice(0, 7)) && Array.isArray(items)) result[date] = [...items];
-    return result;
-}, {});
-const menus = { ...retainedMenus, ...parsed.menus };
-const coverageStart = [parsed.coverageStart, ...Object.keys(menus)].sort()[0];
-const next = generateSource({ ...parsed, sourceUrl, sourceHash, updatedAt, menus, coverageStart });
-const changed = next !== previous;
-if (changed) await writeFile(OUTPUT_PATH, next);
+
+async function readMenu(sourceUrl, expectedMonth, previousData) {
+    const pdfResponse = await request(sourceUrl);
+    if (!pdfResponse.ok) throw new Error(`WCS lunch PDF returned ${pdfResponse.status} for ${sourceUrl}.`);
+    const pdfBytes = new Uint8Array(await pdfResponse.arrayBuffer());
+    if (pdfBytes.length < 1000 || pdfBytes.length > MAX_PDF_BYTES || new TextDecoder().decode(pdfBytes.slice(0, 4)) !== '%PDF') {
+        throw new Error('WCS lunch document is not a supported PDF.');
+    }
+
+    const sourceHash = createHash('sha256').update(pdfBytes).digest('hex');
+    const lastModified = pdfResponse.headers.get('last-modified');
+    const updatedAt = sourceHash === previousData?.SOURCE_HASH && previousData.UPDATED_AT
+        ? previousData.UPDATED_AT
+        : (lastModified && !Number.isNaN(Date.parse(lastModified)) ? new Date(lastModified).toISOString() : new Date().toISOString());
+
+    const standardFontDataUrl = `${fileURLToPath(new URL('../node_modules/pdfjs-dist/standard_fonts/', import.meta.url))}/`;
+    const pdf = await getDocument({ data: pdfBytes, standardFontDataUrl, verbosity: VerbosityLevel.ERRORS }).promise;
+    const textItems = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        content.items.forEach((item) => textItems.push({ text: item.str, x: Number(item.transform?.[4] || 0), y: Number(item.transform?.[5] || 0) }));
+    }
+    const parsed = parseMenuItems(textItems);
+    if (expectedMonth && parsed.month !== expectedMonth) throw new Error(`Expected ${expectedMonth}, but the WCS PDF contains ${parsed.month}.`);
+    if (parsed.month < previousData?.MENU_MONTH) throw new Error(`WCS returned an older menu (${parsed.month}).`);
+    return { ...parsed, sourceUrl, sourceHash, updatedAt };
+}
+
+async function fetchMenu(previousData) {
+    const errors = [];
+    let linkedUrl;
+    try {
+        const page = await request(MENU_PAGE_URL);
+        if (!page.ok) throw new Error(`WCS menu page returned ${page.status}.`);
+        linkedUrl = findHighSchoolLunchUrl(await page.text());
+    } catch (error) {
+        errors.push(error.message);
+    }
+    const sources = directMenuSources();
+    if (linkedUrl) sources.unshift({ url: linkedUrl });
+    for (const { url, expectedMonth } of sources) {
+        if (expectedMonth && expectedMonth < previousData?.MENU_MONTH) continue;
+        try {
+            const menu = await readMenu(url, expectedMonth, previousData);
+            if (errors.length) console.log(`Used the official WCS PDF directly. ${errors.join(' ')}`);
+            return menu;
+        } catch (error) {
+            errors.push(error.message);
+        }
+    }
+    throw new Error(errors.join(' '));
+}
+
+async function updateLunch() {
+    const previous = await readFile(OUTPUT_PATH, 'utf8').catch((error) => {
+        if (error.code === 'ENOENT') return '';
+        throw error;
+    });
+    const previousData = readPreviousData(previous);
+    let parsed;
+    try {
+        parsed = await fetchMenu(previousData);
+    } catch (error) {
+        if (!process.argv.includes('--keep-existing') || previousData?.ready !== true) throw error;
+        console.warn(`Lunch refresh skipped. Keeping the saved ${previousData.MENU_MONTH} menu. ${error.message}`);
+        return false;
+    }
+    const retainedMonths = new Set([previousMonth(parsed.month), parsed.month]);
+    const retainedMenus = Object.entries(previousData?.MENUS || {}).reduce((result, [date, items]) => {
+        if (retainedMonths.has(date.slice(0, 7)) && Array.isArray(items)) result[date] = [...items];
+        return result;
+    }, {});
+    const currentSource = directMenuSources().at(-1);
+    if (currentSource.expectedMonth === previousMonth(parsed.month)
+        && !Object.keys(retainedMenus).some((date) => date.startsWith(currentSource.expectedMonth))) {
+        try {
+            const current = await readMenu(currentSource.url, currentSource.expectedMonth);
+            Object.assign(retainedMenus, current.menus);
+        } catch (error) {
+            console.warn(`Could not restore the current month's lunch menu. ${error.message}`);
+        }
+    }
+    const menus = { ...retainedMenus, ...parsed.menus };
+    const coverageStart = [parsed.coverageStart, ...Object.keys(menus)].sort()[0];
+    const next = generateSource({ ...parsed, menus, coverageStart });
+    const changed = next !== previous;
+    if (changed) await writeFile(OUTPUT_PATH, next);
+    console.log(`${changed ? 'Updated' : 'Verified'} ${parsed.month} lunch menu: ${Object.keys(parsed.menus).length} serving days from ${parsed.sourceUrl}`);
+    return changed;
+}
+
+const changed = await updateLunch();
 if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `content_changed=${changed}\n`);
-console.log(`${changed ? 'Updated' : 'Verified'} ${parsed.month} lunch menu: ${Object.keys(parsed.menus).length} serving days from ${sourceUrl}`);

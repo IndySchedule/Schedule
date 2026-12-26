@@ -41,7 +41,7 @@ jobs:
 
       - name: Build high-school lunch data
         id: lunch
-        run: npm run update-lunch
+        run: npm run update-lunch -- --keep-existing
 
       - name: Validate calendar and lunch data
         run: npm run validate-live-data
