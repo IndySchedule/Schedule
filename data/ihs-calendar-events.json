@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "ihs-calendar-events",
   "ready": true,
-  "generatedAt": "2026-12-27T05:49:50.859Z",
-  "lastCheckedAt": "2026-12-27T05:49:50.859Z",
-  "contentUpdatedAt": "2026-12-27T05:49:50.859Z",
+  "generatedAt": "2026-12-27T13:22:38.507Z",
+  "lastCheckedAt": "2026-12-27T13:22:38.507Z",
+  "contentUpdatedAt": "2026-12-27T13:22:38.507Z",
   "refreshIntervalHours": 3,
   "staleAfterHours": 8,
   "source": "https://ihs.wcs.edu/calendar",
   "timeZone": "America/Chicago",
-  "rangeStart": "2026-12-24",
+  "rangeStart": "2026-12-25",
   "rangeEnd": "2027-04-26",
   "events": [
     {
