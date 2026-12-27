@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Check out site
         uses: actions/checkout@v6
+        with:
+          ref: main
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -35,28 +37,45 @@ jobs:
       - name: Run site regressions
         run: npm test
 
-      - name: Build calendar data
-        id: calendar
-        run: npm run update-calendar
-
-      - name: Build high-school lunch data
-        id: lunch
-        run: npm run update-lunch -- --keep-existing
-
-      - name: Validate calendar and lunch data
-        run: npm run validate-live-data
-
-      - name: Enforce Chromebook performance budgets
-        run: npm run check:performance
-
-      - name: Commit changed school data
-        if: steps.calendar.outputs.content_changed == 'true' || steps.lunch.outputs.content_changed == 'true'
+      - name: Refresh, validate, and publish school data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ihs-calendar-events.json lunch-menu.js
-          git commit -m "Update IHS calendar and lunch data"
-          git push
+          refresh_outputs=$(mktemp)
+          trap 'rm -f "$refresh_outputs"' EXIT
+
+          for attempt in 1 2; do
+            base=$(git rev-parse HEAD)
+            : > "$refresh_outputs"
+            GITHUB_OUTPUT="$refresh_outputs" npm run update-calendar
+            GITHUB_OUTPUT="$refresh_outputs" npm run update-lunch -- --keep-existing
+            npm run validate-live-data
+            npm run check:performance
+
+            if ! grep -qx 'content_changed=true' "$refresh_outputs"; then
+              exit 0
+            fi
+            git add data/ihs-calendar-events.json lunch-menu.js
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+
+            git commit -m "Update IHS calendar and lunch data"
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+
+            git fetch origin main
+            latest=$(git rev-parse FETCH_HEAD)
+            if [ "$latest" = "$base" ] || [ "$attempt" -eq 2 ]; then
+              exit 1
+            fi
+
+            echo "main moved during the refresh. Rebuilding school data from the latest commit."
+            git switch --detach "$latest"
+            npm install --no-package-lock --ignore-scripts
+            npm test
+          done
 
       - name: Prepare static site
         run: |

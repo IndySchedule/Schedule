@@ -413,7 +413,7 @@ const initialCalendarData = JSON.parse(readFile('data/ihs-calendar-events.json')
 assert(calendarWorkflow.includes('cron: "17 */3 * * *"') && calendarWorkflow.includes('workflow_dispatch:'), 'GitHub can refresh IHS calendar data automatically or on demand');
 assert(calendarWorkflow.includes('permissions:') && calendarWorkflow.includes('contents: write'), 'Calendar workflow can commit its generated same-origin cache');
 assert(calendarWorkflow.includes('npm run validate-live-data'), 'Calendar workflow validates calendar and lunch data before publishing');
-assert(calendarWorkflow.includes('npm run update-lunch') && calendarWorkflow.includes("steps.lunch.outputs.content_changed == 'true'"), 'Scheduled school-data workflow retrieves and commits changed lunch menus');
+assert(calendarWorkflow.includes('GITHUB_OUTPUT="$refresh_outputs" npm run update-lunch -- --keep-existing') && calendarWorkflow.includes("grep -qx 'content_changed=true'"), 'Scheduled school-data workflow retrieves lunch menus and commits substantive data changes');
 assert(lunchGenerator.includes('High School Lunch Menu PDF link') && lunchGenerator.includes("wcs\\.edu") && lunchGenerator.includes('MAX_PDF_BYTES'), 'Lunch updater discovers only bounded official WCS PDF sources');
 assert(lunchGenerator.includes('previousMonth(parsed.month)') && lunchGenerator.includes('retainedMenus'), 'Lunch updater preserves the previous month across early WCS menu publication');
 assert(lunchGenerator.includes('new Set([previousMonth(parsed.month), parsed.month])'), 'Lunch updater keeps exactly the posted month and its immediately preceding month');
