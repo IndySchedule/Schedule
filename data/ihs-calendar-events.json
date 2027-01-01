@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "kind": "ihs-calendar-events",
   "ready": true,
-  "generatedAt": "2026-12-31T06:27:07.668Z",
-  "lastCheckedAt": "2026-12-31T06:27:07.668Z",
-  "contentUpdatedAt": "2026-12-31T06:27:07.668Z",
+  "generatedAt": "2027-01-01T06:58:42.322Z",
+  "lastCheckedAt": "2027-01-01T06:58:42.322Z",
+  "contentUpdatedAt": "2027-01-01T06:58:42.322Z",
   "refreshIntervalHours": 3,
   "staleAfterHours": 8,
   "source": "https://ihs.wcs.edu/calendar",
   "timeZone": "America/Chicago",
-  "rangeStart": "2026-12-29",
-  "rangeEnd": "2027-04-30",
+  "rangeStart": "2026-12-30",
+  "rangeEnd": "2027-05-01",
   "events": [
     {
       "id": "795h20lmrlt2bl6o3pmkq0kntt@google.com-2026-12-21T00:00:00.000Z",
@@ -60,17 +60,6 @@
         "2026-12-31"
       ],
       "location": "Battle Ground Academy, 336 Ernest Rice Ln, Franklin, TN 37069, USA"
-    },
-    {
-      "id": "4n9evjp73co06p727tlrr6478p@google.com-2026-12-30T02:30:00.000Z",
-      "title": "IHS V/G Wrestling Battle for Independence",
-      "start": "2026-12-30T02:30:00.000Z",
-      "end": "2026-12-30T04:30:00.000Z",
-      "allDay": false,
-      "days": [
-        "2026-12-29"
-      ],
-      "location": "Independence High School, 1776 Declaration Way, Thompson's Station, TN 37179, USA"
     },
     {
       "id": "0pj2g9mbtpgl80mtl9g6cs8rc4@google.com-2027-01-02T00:00:00.000Z",
