@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "kind": "ihs-calendar-events",
   "ready": true,
-  "generatedAt": "2027-01-01T06:58:42.322Z",
-  "lastCheckedAt": "2027-01-01T06:58:42.322Z",
-  "contentUpdatedAt": "2027-01-01T06:58:42.322Z",
+  "generatedAt": "2027-01-02T06:24:59.122Z",
+  "lastCheckedAt": "2027-01-02T06:24:59.122Z",
+  "contentUpdatedAt": "2027-01-02T06:24:59.122Z",
   "refreshIntervalHours": 3,
   "staleAfterHours": 8,
   "source": "https://ihs.wcs.edu/calendar",
   "timeZone": "America/Chicago",
-  "rangeStart": "2026-12-30",
-  "rangeEnd": "2027-05-01",
+  "rangeStart": "2026-12-31",
+  "rangeEnd": "2027-05-02",
   "events": [
     {
       "id": "795h20lmrlt2bl6o3pmkq0kntt@google.com-2026-12-21T00:00:00.000Z",
@@ -33,19 +33,6 @@
         "2027-01-01"
       ],
       "location": "Independence High School, 1776 Declaration Way, Thompson's Station, TN 37179, USA"
-    },
-    {
-      "id": "1jglmsf9pb65nhgtm7koth15kb@google.com-2026-12-28T00:00:00.000Z",
-      "title": "IHS Girls Basketball @ Liberty HS Christmas Classic",
-      "start": "2026-12-28T00:00:00.000Z",
-      "end": "2026-12-31T00:00:00.000Z",
-      "allDay": true,
-      "days": [
-        "2026-12-28",
-        "2026-12-29",
-        "2026-12-30"
-      ],
-      "location": "Liberty High School"
     },
     {
       "id": "5142bpg6nh12gb91pgieuutp27@google.com-2026-12-28T00:00:00.000Z",
